@@ -4,15 +4,14 @@ import requests
 sentry_sdk.init(
     "https://969f460f95a04fad9b1722ebdd9f1813@sentry.io/1297998",
     environment="prod",
-    send_default_pii=True,
+    data_collection={"user_info": True},
     release="fortune-teller@1.3.1"
 )
 try:
     user_ip = requests.get("https://api.ipify.org")
 except Exception:
     pass
-with sentry_sdk.configure_scope() as scope:
-    scope.user = {"ip_address": user_ip}
+sentry_sdk.set_user({"ip_address": user_ip})
 
 
 def represents_int(string):
@@ -86,8 +85,7 @@ fortune_tellers = [
 ]
 
 fortune_teller_number = random.choice(range(len(fortune_tellers)))
-with sentry_sdk.configure_scope() as scope:
-    scope.set_tag("fortune_teller", fortune_teller_number)
+sentry_sdk.set_tag("fortune_teller", fortune_teller_number)
 print("Fortune Teller #{}".format(fortune_teller_number + 1))
 fortune_teller = fortune_tellers[fortune_teller_number]
 pos_0 = fortune_teller[0]
